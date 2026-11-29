@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Lexis Studio</string>
+    <string name="studio_subtitle">Academia Completa de Inglés MCER A1 → C1 • Voz Neural &amp; Tutor IA</string>
+    <string name="sign_in_with_google">Continuar con Google</string>
+    <string name="action_sign_in_google">Entrar con Google</string>
+    <string name="sign_out">Cerrar Sesión</string>
+    <string name="cd_sign_out">Cerrar Sesión</string>
+    <string name="cd_focus_synth">Activar Música Ambiental Lo-Fi</string>
+    <string name="cd_hero_banner">Lexis Studio Banner</string>
+    <string name="hero_banner_desc">Lexis Studio Cognitive Prosody Banner</string>
+    <string name="nav_academy">1. Niveles</string>
+    <string name="nav_speaking">2. Hablar</string>
+    <string name="nav_listening">3. Oído</string>
+    <string name="nav_grammar">4. Gramática</string>
+    <string name="nav_writing">5. Escribir</string>
+    <string name="nav_vault">6. Tutor IA</string>
+    <string name="tab_speaking">2. Hablar</string>
+    <string name="tab_writing">5. Escribir</string>
+    <string name="tab_grammar">4. Gramática</string>
+    <string name="tab_listening">3. Oído</string>
+    <string name="tab_lexical">Léxico</string>
+    <string name="tab_vault">6. Tutor IA</string>
+</resources>

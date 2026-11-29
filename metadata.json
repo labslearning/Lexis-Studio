@@ -1,0 +1,6 @@
+{
+  "name": "Lexis Studio",
+  "description": "CEFR B2 to C1/C2 IELTS Band 9.0 & TOEFL iBT 115+ Cognitive Mastery Studio with Speaking Prosody Lab, Writing Examiner Audit, Syntax Forge, Connected Speech Decoder, Lexical Upgrader, SM-2 Error Vault, and Gemini AI Coach.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

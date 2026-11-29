@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "Sm2Item": {
+      "title": "Sm2Item",
+      "description": "An adaptive spaced-repetition (SM-2) error vault item tracking missed C1/C2 lexical, phonological, or syntactic structures.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner matching request.auth.uid."
+        },
+        "module": {
+          "type": "string",
+          "enum": ["SPEAKING", "WRITING", "GRAMMAR", "LISTENING", "LEXICAL"],
+          "description": "Mastery module where the error or drill originated."
+        },
+        "targetPhrase": {
+          "type": "string",
+          "description": "Target C1/C2 academic phrase, inversion, or phonological chunk."
+        },
+        "diagnosticNote": {
+          "type": "string",
+          "description": "Socratic micro-diagnostic explaining the phonological, register, or syntactic trap."
+        },
+        "ipa": {
+          "type": "string",
+          "description": "IPA phonetic transcription and prosodic stress notation."
+        },
+        "efHundredths": {
+          "type": "integer",
+          "description": "SM-2 Easiness Factor multiplied by 100 (130 to 350, default 250)."
+        },
+        "intervalDays": {
+          "type": "integer",
+          "description": "Current SM-2 interval in days before next scheduled review."
+        },
+        "repetitions": {
+          "type": "integer",
+          "description": "Consecutive successful recall repetitions."
+        },
+        "nextReviewEpochDay": {
+          "type": "integer",
+          "description": "Epoch day when the item is due in the Daily Weakness Queue."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "module",
+        "targetPhrase",
+        "diagnosticNote",
+        "ipa",
+        "efHundredths",
+        "intervalDays",
+        "repetitions",
+        "nextReviewEpochDay",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TelemetryLog": {
+      "title": "TelemetryLog",
+      "description": "A mastery assessment telemetry record capturing IELTS Band / TOEFL score progression across modules.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the authenticated owner matching request.auth.uid."
+        },
+        "module": {
+          "type": "string",
+          "enum": ["SPEAKING", "WRITING", "GRAMMAR", "LISTENING", "LEXICAL"],
+          "description": "Mastery dimension assessed."
+        },
+        "bandScoreTenths": {
+          "type": "integer",
+          "description": "Estimated IELTS Band score multiplied by 10 (e.g. 85 = Band 8.5, range 40 to 90)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Diagnostic summary of the completed drill, simulator run, or essay audit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "module",
+        "bandScoreTenths",
+        "summary",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sm2_items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/Sm2Item"
+      },
+      "description": "User-isolated SM-2 Error Vault and Daily Weakness Queue items."
+    },
+    "/users/{userId}/telemetry_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/TelemetryLog"
+      },
+      "description": "User-isolated C1/C2 psychometric telemetry and band score logs."
+    }
+  }
+}

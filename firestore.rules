@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidModule(m) {
+      return m is string && m in ['SPEAKING', 'WRITING', 'GRAMMAR', 'LISTENING', 'LEXICAL'];
+    }
+
+    function isValidSm2Item(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             isValidModule(data.module) &&
+             data.targetPhrase is string && data.targetPhrase.size() >= 1 && data.targetPhrase.size() <= 400 &&
+             data.diagnosticNote is string && data.diagnosticNote.size() >= 1 && data.diagnosticNote.size() <= 600 &&
+             data.ipa is string && data.ipa.size() <= 400 &&
+             data.efHundredths is int && data.efHundredths >= 130 && data.efHundredths <= 350 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 3650 &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 1000 &&
+             data.nextReviewEpochDay is int && data.nextReviewEpochDay >= 0 && data.nextReviewEpochDay <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTelemetryLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             isValidModule(data.module) &&
+             data.bandScoreTenths is int && data.bandScoreTenths >= 40 && data.bandScoreTenths <= 90 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/sm2_items/{itemId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'module', 'targetPhrase', 'diagnosticNote', 'ipa',
+                         'efHundredths', 'intervalDays', 'repetitions', 'nextReviewEpochDay',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'module', 'targetPhrase', 'diagnosticNote', 'ipa',
+                         'efHundredths', 'intervalDays', 'repetitions', 'nextReviewEpochDay',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSm2Item(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(itemId) &&
+                       isValidSm2Item(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'targetPhrase', 'diagnosticNote', 'ipa',
+                         'efHundredths', 'intervalDays', 'repetitions', 'nextReviewEpochDay',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/telemetry_logs/{logId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'module', 'bandScoreTenths', 'summary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'module', 'bandScoreTenths', 'summary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTelemetryLog(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(logId) &&
+                       isValidTelemetryLog(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'bandScoreTenths', 'summary', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+    }
+  }
+}
